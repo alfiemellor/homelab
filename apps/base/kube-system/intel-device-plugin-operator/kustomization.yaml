@@ -9,6 +9,8 @@ helmCharts:
     releaseName: intel-device-plugins-operator
     namespace: kube-system
     includeCRDs: true
+    # Preserve the null override until Helm removes the default CPU limit.
+    valuesMerge: replace
     valuesInline:
       nodeFeatureRules: true
       resources:
@@ -16,6 +18,7 @@ helmCharts:
           cpu: 50m
           memory: 100Mi
         limits:
+          cpu: null
           memory: 120Mi
 
   - name: intel-device-plugins-gpu

@@ -28,6 +28,7 @@ resources:
     cpu: 10m
     memory: 64Mi
   limits:
+    cpu: null
     memory: 128Mi
 
 # The connectors the controller runs for the tunnel. These are what the

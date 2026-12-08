@@ -3,3 +3,11 @@ kind: Kustomization
 
 resources:
   - ../../../base/project-management
+patches:
+  # The Plane chart emits a CPU limit even when cpuLimit is unset.
+  - target:
+      kind: Deployment
+      name: plane-(admin|api|beat-worker|live|space|web|worker)-wl
+    patch: |-
+      - op: remove
+        path: /spec/template/spec/containers/0/resources/limits/cpu

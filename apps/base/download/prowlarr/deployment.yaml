@@ -61,7 +61,6 @@ spec:
             requests:
               cpu: 100m
             limits:
-              cpu: 1000m
               memory: 1Gi
           livenessProbe:
             httpGet:

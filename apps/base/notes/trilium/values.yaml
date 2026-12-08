@@ -6,8 +6,6 @@ controllers:
           repository: triliumnext/trilium
           tag: v0.108.0
           pullPolicy: IfNotPresent
-        env:
-          key: "value"
 persistence:
   data:
     enabled: true

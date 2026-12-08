@@ -5,12 +5,6 @@ metadata:
   namespace: longhorn
   labels:
     app.kubernetes.io/name: longhorn
-    # Required for discovery. kube-prometheus-stack's values set
-    # serviceMonitorSelector: {} intending "select everything", but because
-    # serviceMonitorSelectorNilUsesHelmValues is true and an empty map is falsy,
-    # the chart still renders a selector of release=kube-prometheus-stack.
-    # Without this label the ServiceMonitor is silently ignored.
-    release: kube-prometheus-stack
 spec:
   # longhorn-backend is the only Service labelled app=longhorn-manager, and it
   # fronts every longhorn-manager pod. Scraping it via Endpoints matters: each

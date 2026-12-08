@@ -2,10 +2,15 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: scdl
+  annotations:
+    # Replace clears the defaulted rollingUpdate fields when switching to Recreate.
+    argocd.argoproj.io/sync-options: Replace=true
   labels:
     app: scdl
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: scdl
@@ -14,9 +19,11 @@ spec:
       labels:
         app: scdl
     spec:
+      nodeSelector:
+        arch: arm64
       containers:
       - name: scdl
-        image: alfiemellor/scdl:latest
+        image: alfiemellor/scdl:latest@sha256:0728087b91708191b6f7b11d583847aecf873f8e750c69bb309e3e49608daee9
         ports:
         - containerPort: 8000
         resources:

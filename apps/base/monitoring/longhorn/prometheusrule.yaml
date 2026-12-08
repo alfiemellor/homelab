@@ -65,8 +65,8 @@ spec:
               erroring - CNPG needs headroom for WAL.
 
         # Catches slow steady growth long before 80%, and fast growth that would
-        # blow through 80% between evaluations. The window is 6h because
-        # Prometheus retention on this cluster is only 12h.
+        # blow through 80% between evaluations. The 6h window smooths the
+        # trend while staying short enough to catch recent growth.
         - alert: LonghornVolumeWillFillUp
           expr: >-
             (

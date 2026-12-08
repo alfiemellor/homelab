@@ -23,7 +23,7 @@ TAILSCALE_FQDN=$(tailscale status --json | python3 -c 'import json, sys; print(j
 if [[ "$HOSTNAME" =~ "oci-k3s-server" ]]; then
     SERVER_PRIVATE_IP=$(hostname -I | awk '{print $1}')
     echo "Starting k3s server, node IP: $SERVER_PRIVATE_IP, tailnet IP: $TAILSCALE_IP"
-    curl -sfL https://get.k3s.io | K3S_TOKEN="${token}" sh -s - server --node-ip=$SERVER_PRIVATE_IP --tls-san=$SERVER_PRIVATE_IP --tls-san=$TAILSCALE_IP --tls-san=$HOSTNAME --tls-san=$TAILSCALE_FQDN --cluster-init --disable traefik --disable servicelb
+    curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="${k3s_version}" K3S_TOKEN="${token}" sh -s - server --node-ip=$SERVER_PRIVATE_IP --tls-san=$SERVER_PRIVATE_IP --tls-san=$TAILSCALE_IP --tls-san=$HOSTNAME --tls-san=$TAILSCALE_FQDN --cluster-init --disable traefik --disable servicelb
 
     # Wait for Kubernetes API to be available
     while ! kubectl get nodes; do sleep 5; done
@@ -61,7 +61,7 @@ type: kubernetes.io/service-account-token
 EOF
 else
     echo "Starting k3s agent, server IP: ${k3s_server_private_ip}"
-    until (curl -sfL https://get.k3s.io | K3S_TOKEN="${token}" K3S_URL="https://${k3s_server_private_ip}:6443" sh -s); do
+    until (curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="${k3s_version}" K3S_TOKEN="${token}" K3S_URL="https://${k3s_server_private_ip}:6443" sh -s); do
         echo 'k3s did not start, retrying in 2 seconds...'
         sleep 2
     done

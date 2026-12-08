@@ -8,6 +8,10 @@ variable "subnet_id" {}
 variable "image_id" {}
 variable "ssh_authorized_key" {}
 variable "cluster_token" {}
+variable "k3s_version" {
+  description = "The exact k3s release to install at instance launch"
+  type        = string
+}
 variable "tailscale_auth_key" {
   type      = string
   sensitive = true

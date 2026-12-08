@@ -4,7 +4,11 @@
 # else in-cluster calls them and there is no ServiceMonitor: the sync CronJob
 # talks to Postgres and external APIs directly, not the backend. The selector
 # skips the CNPG pods (instance amex-tracker-pg), so the backend and jobs still
-# reach Postgres. Egress stays open: the backend calls Google and GoCardless.
+# reach Postgres. Out, the backend, sync and pre-deploy dump pods need DNS,
+# their CNPG Postgres, and HTTPS to the internet for Google sign-in
+# (accounts.google.com) and GoCardless (bankaccountdata.gocardless.com); LAN,
+# cluster and tailnet ranges are excluded. The frontend is static nginx and
+# calls nothing.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -16,6 +20,7 @@ spec:
       app.kubernetes.io/instance: amex-tracker
   policyTypes:
     - Ingress
+    - Egress
   ingress:
     - from:
         - namespaceSelector:
@@ -40,3 +45,35 @@ spec:
       ports:
         - protocol: TCP
           port: 80
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: amex-tracker-pg
+      ports:
+        - protocol: TCP
+          port: 5432
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 169.254.0.0/16
+              - 100.64.0.0/10
+      ports:
+        - protocol: TCP
+          port: 443

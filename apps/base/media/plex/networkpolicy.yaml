@@ -4,7 +4,13 @@
 # Homarr status-pings it. Tautulli, Sonarr and Radarr set their Plex
 # connection in their UIs, so it could be in-cluster and they are admitted too
 # (Tautulli currently uses plex.mellor.dev, which arrives via the external Envoy Gateway).
-# Egress stays open: it signs in through plex.tv.
+# Out, it needs DNS, Tautulli and Seerr in-cluster, and HTTPS to the internet
+# for plex.tv sign-in, metadata agents and artwork; LAN, cluster and tailnet
+# ranges are excluded. The media share needs no rule: kubelet mounts NFS from
+# the node, outside the pod's network namespace, so allowing TrueNAS here would
+# only let a compromised pod reach it. Plex runs on k3s-01, where egress
+# policies are not enforced yet (Windshift HL-31), so until that is fixed only
+# the ingress half takes effect.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -16,6 +22,7 @@ spec:
       app: plex
   policyTypes:
     - Ingress
+    - Egress
   ingress:
     - from:
         - namespaceSelector:
@@ -48,3 +55,44 @@ spec:
       ports:
         - protocol: TCP
           port: 32400
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Plex-initiated calls to its in-cluster peers, e.g. webhooks. Their own
+    # calls into Plex need no rule: replies are allowed.
+    - to:
+        - podSelector:
+            matchLabels:
+              app: tautulli
+      ports:
+        - protocol: TCP
+          port: 8181
+    - to:
+        - podSelector:
+            matchLabels:
+              app: seerr
+      ports:
+        - protocol: TCP
+          port: 5055
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 169.254.0.0/16
+              - 100.64.0.0/10
+      ports:
+        - protocol: TCP
+          port: 443

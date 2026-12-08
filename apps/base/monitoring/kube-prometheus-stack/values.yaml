@@ -152,7 +152,6 @@ prometheus:
         cpu: 500m
       limits:
         memory: 2Gi
-        cpu: 2
     ruleSelectorNilUsesHelmValues: false
     serviceMonitorSelectorNilUsesHelmValues: true
     podMonitorSelectorNilUsesHelmValues: true

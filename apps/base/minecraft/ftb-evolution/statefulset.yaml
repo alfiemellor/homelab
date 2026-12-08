@@ -61,7 +61,6 @@ spec:
               cpu: 1
               memory: "6Gi"
             limits:
-              cpu: 3
               memory: "10Gi"
           readinessProbe:
               exec:

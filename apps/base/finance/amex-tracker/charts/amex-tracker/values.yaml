@@ -74,7 +74,6 @@ predeployDump:
       cpu: 50m
       memory: 64Mi
     limits:
-      cpu: 500m
       memory: 256Mi
 
 # Only used when postgres.enabled=false (external/managed DB).
@@ -86,7 +85,6 @@ backend:
       cpu: 50m
       memory: 128Mi
     limits:
-      cpu: 500m
       memory: 512Mi
 
 frontend:
@@ -95,7 +93,6 @@ frontend:
       cpu: 10m
       memory: 32Mi
     limits:
-      cpu: 100m
       memory: 128Mi
 
 sync:

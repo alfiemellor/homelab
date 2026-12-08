@@ -69,7 +69,6 @@ spec:
               cpu: 50m
               memory: 256Mi
             limits:
-              cpu: 1000m
               memory: 1Gi
           # The endpoint the upstream Docker healthcheck uses; it answers
           # before first-run setup is done.

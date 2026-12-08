@@ -81,6 +81,7 @@ terraform/                      OCI compartment, VCN, and instances (modules/{co
 - Labels: hand-written apps use `app: <name>`; chart-based apps use the chart's
   `app.kubernetes.io/*` labels.
 - Single-replica stateful apps use `strategy: Recreate` (RWO volumes).
+- Set CPU requests and never set CPU limits. Memory limits are fine.
 - Images: prefer a tag pinned with a digest (`image:tag@sha256:...`), which
   Renovate keeps current. Some older apps still use `:latest`.
 - Manifests carry a lot of *why* comments, often at the top of the file; keep

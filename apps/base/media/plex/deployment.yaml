@@ -51,8 +51,6 @@ spec:
           mountPath: /transcode
         - name: media
           mountPath: /data
-        - name: dev-dri
-          mountPath: /dev/dri
         resources:
           requests:
             memory: "2Gi"
@@ -86,6 +84,3 @@ spec:
       - name: media
         persistentVolumeClaim:
           claimName: plex-media
-      - name: dev-dri
-        hostPath:
-          path: /dev/dri

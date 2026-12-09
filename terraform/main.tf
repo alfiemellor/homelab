@@ -1,6 +1,6 @@
 locals {
   k3s_worker_count = 1
-  k3s_version      = "v1.36.5+k3s1"
+  k3s_version      = yamldecode(file("${path.module}/k3s-version.yaml")).k3s_version
 }
 
 resource "random_string" "k3s_token" {

@@ -55,7 +55,8 @@
         fail_msg: >-
           {{ inventory_hostname }} runs {{ k3s_installed_version }}, which is newer
           than the target {{ k3s_version }}. Downgrading k3s is not supported --
-          raise k3s_version in group_vars/all.yml instead.
+          raise k3s_version in group_vars/all.yml (home) or
+          terraform/k3s-version.yaml (OCI) instead.
       when:
         - k3s_installed_version | length > 0
         - inventory_hostname in groups['master']

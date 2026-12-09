@@ -1,5 +1,5 @@
 ---
-# Upgrades the cluster to group_vars/all.yml:k3s_version.
+# Uses the home target in group_vars/all.yml or the OCI override in group_vars/oci.yml.
 # Override for a one-off run with:  -e k3s_version=v1.32.7+k3s1
 #
 # The master is always upgraded first and the workers roll one at a time, so

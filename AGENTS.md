@@ -177,15 +177,16 @@ what they need and blocks private ranges (`10/8`, `172.16/12`, `192.168/16`,
 - **Two `inventory` files on purpose:** `inventory.yaml` (home, gitignored) is used
   by playbooks targeting `hosts: all`; OCI nodes live in `inventory.oci.yaml` so
   those playbooks never touch them. Pass `-i inventory.oci.yaml` explicitly.
-- `ansible/group_vars/all.yml:k3s_version` is the **target** version for
-  `k3s-upgrade.yaml`, not necessarily what is running. Check the cluster before
-  assuming a Kubernetes version. Kubernetes upgrades one minor at a time, and
-  the playbook refuses a bigger jump: set it to the latest release of the next
-  minor, run, check nodes are Ready and Argo apps Healthy, then repeat. Hosts
-  already at or above the target are skipped, not downgraded.
-- `terraform/main.tf:local.k3s_version` is the k3s an OCI node installs when it
-  is (re)built. It only takes effect at launch, so bump it in the same PR as any
-  Ansible upgrade of OCI, or a rebuilt node joins with an older kubelet. The
+- `k3s_version` is the **target** version for `k3s-upgrade.yaml`: home uses
+  `ansible/group_vars/all.yml` and OCI uses `ansible/group_vars/oci.yml`.
+  Check the cluster before assuming a Kubernetes version. Kubernetes upgrades
+  one minor at a time, and the playbook refuses a bigger jump: set the target
+  to the latest release of the next minor, run, check nodes are Ready and Argo
+  apps Healthy, then repeat. Hosts already at or above the target are skipped,
+  not downgraded.
+- Bump `terraform/k3s-version.yaml` for Ansible upgrades and future OCI builds.
+  Ansible loads it through `ansible/group_vars/oci.yml`, a symlink that keeps
+  the version file inside Terraform Cloud's configuration upload. The
   instance module ignores `user_data` changes (`lifecycle.ignore_changes` in
   `terraform/modules/instance/main.tf`) so edits to the pin, the template,
   `cluster_token` or `tailscale_auth_key` don't replace running nodes and won't

@@ -70,7 +70,7 @@
 
     - name: Output ArgoCD access information
       debug:
-        msg: 
+        msg:
           - "ArgoCD has been successfully installed"
           - "Username: admin"
           - "Fetch the initial password on demand with: kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d"

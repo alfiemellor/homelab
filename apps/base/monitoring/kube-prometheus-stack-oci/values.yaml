@@ -88,6 +88,8 @@ prometheus:
     storageSpec:
       volumeClaimTemplate:
         spec:
+          # Keep regenerable metrics off replicated Longhorn; OCI has two default classes.
+          storageClassName: local-path
           accessModes: ["ReadWriteOnce"]
           resources:
             requests:

@@ -5,6 +5,7 @@ resources:
   - httproute.yaml
   - servicemonitor.yaml
   - recurringjobs.yaml
+  - storageclass.yaml
 helmCharts:
   - name: longhorn
     repo: https://charts.longhorn.io/

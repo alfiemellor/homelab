@@ -112,10 +112,10 @@ what they need and blocks private ranges (`10/8`, `172.16/12`, `192.168/16`,
   1Password is a step for the user; call it out in the PR.
 
 ### Storage
-- **Longhorn** is the storage for app state on both clusters (`storageClassName:
-  longhorn`; it is the default class on OCI). Home Longhorn backs up to TrueNAS
-  over NFS; OCI Longhorn backs up to TrueNAS over the tailnet. TrueNAS then
-  syncs to Google Drive.
+- **Longhorn** is the storage for app state on both clusters (usually
+  `storageClassName: longhorn`, the default class on OCI). Home Longhorn backs
+  up to TrueNAS over NFS; OCI Longhorn backs up to TrueNAS over the tailnet.
+  TrueNAS then syncs to Google Drive.
 - Every Longhorn volume is backed up daily/weekly by default
   (`apps/base/longhorn*/recurringjobs.yaml`). Opt **out** scratch/regenerable
   data by labelling the PVC with both

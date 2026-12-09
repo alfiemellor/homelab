@@ -32,6 +32,9 @@ kubelet:
         targetLabel: instance
 kube-state-metrics:
   fullnameOverride: kube-state-metrics
+  # The home Grafana Longhorn dashboard can also use this Prometheus.
+  metricLabelsAllowlist:
+    - persistentvolumeclaims=[recurring-job-group.longhorn.io/no-backup]
 prometheus-node-exporter:
   fullnameOverride: node-exporter
   podLabels:

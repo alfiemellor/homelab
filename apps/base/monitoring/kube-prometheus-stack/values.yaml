@@ -89,6 +89,9 @@ kubeStateMetrics:
   enabled: true
 kube-state-metrics:
   fullnameOverride: kube-state-metrics
+  # Distinguish intentional backup opt-outs from volumes missing a backup.
+  metricLabelsAllowlist:
+    - persistentvolumeclaims=[recurring-job-group.longhorn.io/no-backup]
   selfMonitor:
     enabled: true
   prometheus:

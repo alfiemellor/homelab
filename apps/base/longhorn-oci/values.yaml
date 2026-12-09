@@ -20,6 +20,8 @@ defaultSettings:
   # Longhorn doesn't upgrade volume engines on its own, so volumes stay on old engines
   # after each chart upgrade. Live-upgrade attached volumes, one per node at a time.
   concurrentAutomaticEngineUpgradePerNodeLimit: 1
+  # Back up detached volumes too, such as apps stopped overnight.
+  allowRecurringJobWhileVolumeDetached: true
 # The defaults (3) assume more nodes than there are here
 longhornUI:
   replicas: 1

@@ -1,6 +1,11 @@
 crds:
   enabled: true
+# Home uses L2 only and has no BGP peers.
+frrk8s:
+  enabled: false
 controller:
   logLevel: info
 speaker:
   logLevel: info
+  frr:
+    enabled: false

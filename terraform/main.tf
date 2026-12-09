@@ -1,5 +1,6 @@
 locals {
   k3s_worker_count = 1
+  k3s_version      = "v1.36.5+k3s1"
 }
 
 resource "random_string" "k3s_token" {
@@ -43,6 +44,7 @@ module "oci_k3s_server" {
   image_id                = "ocid1.image.oc1.uk-london-1.aaaaaaaagghl3ftxsfnrszgcsqy2voqkybm5q5zi7f6h6y452qv5o2txe6eq"
   ssh_authorized_key      = var.ssh_authorized_key
   cluster_token           = random_string.k3s_token.result
+  k3s_version             = local.k3s_version
   tailscale_auth_key      = var.tailscale_auth_key
   boot_volume_size_in_gbs = 100
   freeform_tags           = { Name = "oci-k3s-server" }
@@ -62,6 +64,7 @@ module "oci_k3s_workers" {
   image_id                = "ocid1.image.oc1.uk-london-1.aaaaaaaagghl3ftxsfnrszgcsqy2voqkybm5q5zi7f6h6y452qv5o2txe6eq"
   ssh_authorized_key      = var.ssh_authorized_key
   cluster_token           = random_string.k3s_token.result
+  k3s_version             = local.k3s_version
   tailscale_auth_key      = var.tailscale_auth_key
   k3s_server_private_ip   = module.oci_k3s_server[0].private_ip
   boot_volume_size_in_gbs = 100

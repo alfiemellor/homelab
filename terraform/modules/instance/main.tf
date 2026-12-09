@@ -25,6 +25,7 @@ resource "oci_core_instance" "instance" {
     user_data = base64encode(templatefile("${path.module}/templates/user_data.sh",
       {
         token                 = var.cluster_token,
+        k3s_version           = var.k3s_version,
         k3s_server_private_ip = var.k3s_server_private_ip,
         tailscale_auth_key    = var.tailscale_auth_key
       }
@@ -32,4 +33,9 @@ resource "oci_core_instance" "instance" {
   }
 
   freeform_tags = var.freeform_tags
+
+  # OCI accepts user data only at launch. Changes should apply on the next rebuild.
+  lifecycle {
+    ignore_changes = [metadata["user_data"]]
+  }
 }

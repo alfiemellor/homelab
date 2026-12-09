@@ -182,6 +182,13 @@ what they need and blocks private ranges (`10/8`, `172.16/12`, `192.168/16`,
   the playbook refuses a bigger jump: set it to the latest release of the next
   minor, run, check nodes are Ready and Argo apps Healthy, then repeat. Hosts
   already at or above the target are skipped, not downgraded.
+- `terraform/main.tf:local.k3s_version` is the k3s an OCI node installs when it
+  is (re)built. It only takes effect at launch, so bump it in the same PR as any
+  Ansible upgrade of OCI, or a rebuilt node joins with an older kubelet. The
+  instance module ignores `user_data` changes (`lifecycle.ignore_changes` in
+  `terraform/modules/instance/main.tf`) so edits to the pin, the template,
+  `cluster_token` or `tailscale_auth_key` don't replace running nodes and won't
+  show in plans; use `terraform apply -replace` to roll one out.
 - OCI cannot resolve `*.ts.net` from CoreDNS; use tailnet IPs in in-cluster config
   that must reach home services.
 - Home pods can't reach tailnet IPs either (the nodes aren't on the tailnet;

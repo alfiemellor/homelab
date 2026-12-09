@@ -7,6 +7,7 @@ all:
     oci-k3s-server: {}
     oci-k3s-worker-1: {}
   vars:
+    k3s_server_host: oci-k3s-server
     ansible_user: ubuntu
     ansible_python_interpreter: /usr/bin/python3
     # Nothing on these nodes uses multipath (`multipath -ll` is empty)

@@ -158,7 +158,8 @@ what they need and blocks private ranges (`10/8`, `172.16/12`, `192.168/16`,
   AppProject (not in git), then remove it afterwards. Self-heal reverts scaling,
   and `home-apps` (`apps/argocd/clusters/home.yaml`) reverts Application sync-policy
   or annotation edits. Scale Prometheus through its Prometheus CR; use
-  `cnpg.io/hibernation` for CNPG clusters.
+  `cnpg.io/hibernation` for healthy CNPG clusters. For a stuck or unhealthy
+  instance, set `cnpg.io/reconciliationLoop=disabled`, delete its pod, then remove the annotation.
 - **PVC prune deadlock:** never remove a PVC in the same commit that stops a
   workload mounting it. Argo prunes the PVC first, the `pvc-protection`
   finalizer holds it while the old pod still mounts it, and the sync never gets

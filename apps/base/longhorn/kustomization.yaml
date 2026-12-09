@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - httproute.yaml
   - servicemonitor.yaml
+  - networkpolicy.yaml
   - recurringjobs.yaml
   - storageclass.yaml
 helmCharts:

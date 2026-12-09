@@ -23,10 +23,10 @@
     {
       "type": "text",
       "title": "How to read this dashboard",
-      "gridPos": { "h": 7, "w": 24, "x": 0, "y": 0 },
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 0 },
       "options": {
         "mode": "markdown",
-        "content": "**Only one number decides whether a PVC needs expanding: _Filesystem used %_.** It comes from inside the volume, via the kubelet.\n\n**Longhorn's _actual size_ is not that number.** Longhorn stores each replica as a sparse copy-on-write file. Blocks that get overwritten or deleted stay allocated in older snapshots, and the file never shrinks by itself, so actual size drifts upward over time and can legitimately exceed the volume's provisioned size while the filesystem inside sits nearly empty. Actual size tells you what a replica *costs a node's disk* — see _Node disk_ below. It never tells you the volume is running out of room.\n\n- **Filling up?** → raise `spec.resources.requests.storage` in the homelab repo. Longhorn 1.8 expands attached volumes online. StatefulSet `volumeClaimTemplates` are immutable, so edit the live PVC *and* the template.\n- **Amplified (on disk ≫ actually used)?** → do *not* expand. Longhorn UI → Volume → *Trim Filesystem*, and delete old snapshots.\n- **Node disk filling?** → that is the real ceiling on how far volumes can grow. On the Pi nodes this is the same SD card the OS runs from.\n\nPrometheus retention here is 12h, so time ranges beyond that are empty and the trend panels are deliberately short-window."
+        "content": "**Only one number decides whether a PVC needs expanding: _Filesystem used %_.** It comes from inside the volume, via the kubelet.\n\n**Longhorn's _actual size_ is not that number.** Longhorn stores each replica as a sparse copy-on-write file. Blocks that get overwritten or deleted stay allocated in older snapshots, and the file never shrinks by itself, so actual size drifts upward over time and can legitimately exceed the volume's provisioned size while the filesystem inside sits nearly empty. Actual size tells you what a replica *costs a node's disk* — see _Node disk_ below. It never tells you the volume is running out of room.\n\n- **Filling up?** → raise `spec.resources.requests.storage` in the homelab repo. Longhorn 1.8 expands attached volumes online. StatefulSet `volumeClaimTemplates` are immutable, so edit the live PVC *and* the template.\n- **Amplified (on disk ≫ actually used)?** → do *not* expand. Longhorn UI → Volume → *Trim Filesystem*, and delete old snapshots.\n- **Node disk filling?** → that is the real ceiling on how far volumes can grow. On the Pi nodes this is the same SD card the OS runs from.\n\n**Backups:** _Volume backup coverage_ lists the last successful backup for each volume. PVCs marked `no-backup` show **Opted out**, even when an older backup remains. _Backup details_ shows the states and sizes of backup records Longhorn still reports. Use the Longhorn volume ID to match the two tables."
       }
     },
 
@@ -35,7 +35,7 @@
       "title": "Volumes at or above 80% full",
       "description": "Longhorn PVCs whose filesystem is 80% or more used. These are the ones to resize.",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 7 },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 9 },
       "targets": [
         {
           "refId": "A",
@@ -69,7 +69,7 @@
       "title": "Fullest volume",
       "description": "Highest filesystem utilisation across all Longhorn PVCs.",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 7 },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 9 },
       "targets": [
         {
           "refId": "A",
@@ -107,7 +107,7 @@
       "title": "Busiest node disk",
       "description": "Highest Longhorn disk utilisation across nodes. This is the ceiling on total volume growth.",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 7 },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 9 },
       "targets": [
         {
           "refId": "A",
@@ -145,7 +145,7 @@
       "title": "Reclaimable (per replica)",
       "description": "Longhorn's on-disk footprint minus the data the filesystems actually hold, summed over all volumes. This is snapshot retention and unreclaimed blocks. Multiply by the replica count for the true cluster-wide cost.",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 7 },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 9 },
       "targets": [
         {
           "refId": "A",
@@ -178,7 +178,7 @@
       "title": "Filesystem used % — the resize signal",
       "description": "Space used inside each Longhorn volume, as the workload sees it. At 80% raise the PVC size in the manifest.",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 11, "w": 12, "x": 0, "y": 11 },
+      "gridPos": { "h": 11, "w": 12, "x": 0, "y": 13 },
       "targets": [
         {
           "refId": "A",
@@ -221,7 +221,7 @@
       "title": "Inodes used %",
       "description": "Inodes exhaust independently of bytes. A volume full of small files hits ENOSPC here while df still shows free space. Expanding the PVC adds inodes too.",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 11, "w": 12, "x": 12, "y": 11 },
+      "gridPos": { "h": 11, "w": 12, "x": 12, "y": 13 },
       "targets": [
         {
           "refId": "A",
@@ -265,7 +265,7 @@
       "title": "Filesystem used % over time",
       "description": "Slope matters more than level. A volume climbing steadily wants a bigger jump than the next round number when you resize it.",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 22 },
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 24 },
       "targets": [
         {
           "refId": "A",
@@ -311,7 +311,7 @@
       "title": "Provisioned vs. on disk vs. actually used",
       "description": "Provisioned is the PVC size. On disk is Longhorn's actual size for one replica, including snapshots. Actually used is the filesystem's own figure. A high amplification ratio means wasted node disk, not a volume that needs expanding — trim it instead. Blank 'actually used' means the volume is detached.",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 11, "w": 24, "x": 0, "y": 31 },
+      "gridPos": { "h": 11, "w": 24, "x": 0, "y": 33 },
       "targets": [
         {
           "refId": "A",
@@ -414,7 +414,7 @@
       "title": "Longhorn disk used % per node",
       "description": "Longhorn reports usage for the whole filesystem backing its disk path, not just replica data — on every node here that is the OS root partition, so this includes the OS, container images and logs. Filling it takes the node down, not just storage. The Pi nodes are 30.8 GB SD cards.",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 42 },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 44 },
       "targets": [
         {
           "refId": "A",
@@ -457,7 +457,7 @@
       "title": "Longhorn disk free space per node",
       "description": "Absolute headroom left for new replicas and snapshot growth.",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 42 },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 44 },
       "targets": [
         {
           "refId": "A",
@@ -492,9 +492,9 @@
     {
       "type": "table",
       "title": "Volume health",
-      "description": "Robustness and attachment state per volume. There are no backups configured on this cluster, so a degraded volume is one failure away from data loss.",
+      "description": "Robustness and attachment state per volume. Check backup coverage below before recovering a degraded or faulted volume.",
       "datasource": { "type": "prometheus", "uid": "${datasource}" },
-      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 50 },
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 52 },
       "targets": [
         {
           "refId": "A",
@@ -585,6 +585,140 @@
                 ]
               }
             ]
+          }
+        ]
+      }
+    },
+
+    {
+      "type": "table",
+      "title": "Volume backup coverage",
+      "description": "Backed up means Longhorn reports a successful backup and the PVC has not opted out. Check the backup timestamp against the volume's schedule.",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 61 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "instant": true,
+          "format": "table",
+          "expr": "(\n  (2 + 0 * max by (pvc_namespace, pvc, volume) (longhorn_volume_last_backup_at))\n  and on (pvc_namespace, pvc)\n  label_replace(\n    label_replace(kube_persistentvolumeclaim_labels{label_recurring_job_group_longhorn_io_no_backup=\"enabled\"}, \"pvc_namespace\", \"$1\", \"namespace\", \"(.+)\"),\n    \"pvc\", \"$1\", \"persistentvolumeclaim\", \"(.+)\"\n  )\n)\nor (\n  (max by (pvc_namespace, pvc, volume) (longhorn_volume_last_backup_at) > bool 0)\n  and on () (max(up{job=\"kube-state-metrics\"}) == 1)\n)\nor (-1 + 0 * max by (pvc_namespace, pvc, volume) (longhorn_volume_last_backup_at))"
+        },
+        {
+          "refId": "B",
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "instant": true,
+          "format": "table",
+          "expr": "1000 * (max by (pvc_namespace, pvc, volume) (longhorn_volume_last_backup_at) > 0)"
+        }
+      ],
+      "transformations": [
+        { "id": "merge", "options": {} },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": { "Time": true },
+            "indexByName": { "pvc_namespace": 0, "pvc": 1, "volume": 2, "Value #A": 3, "Value #B": 4 },
+            "renameByName": { "pvc_namespace": "Namespace", "pvc": "PVC", "volume": "Longhorn volume", "Value #A": "Coverage", "Value #B": "Last successful backup" }
+          }
+        },
+        { "id": "sortBy", "options": { "sort": [{ "field": "Coverage", "desc": false }] } }
+      ],
+      "options": { "showHeader": true, "cellHeight": "sm" },
+      "fieldConfig": {
+        "defaults": { "noValue": "—" },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Coverage" },
+            "properties": [
+              { "id": "custom.cellOptions", "value": { "type": "color-text" } },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": { "text": "PVC labels unavailable", "color": "orange", "index": 0 },
+                      "0": { "text": "No successful backup", "color": "red", "index": 1 },
+                      "1": { "text": "Backed up", "color": "green", "index": 2 },
+                      "2": { "text": "Opted out", "color": "text", "index": 3 }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Last successful backup" },
+            "properties": [{ "id": "unit", "value": "dateTimeAsIso" }]
+          }
+        ]
+      }
+    },
+
+    {
+      "type": "table",
+      "title": "Backup details",
+      "description": "Current Longhorn backup records, with errors and unknown states at the top. Size is shown for completed backups and describes each backup individually.",
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 71 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "instant": true,
+          "format": "table",
+          "expr": "max by (volume, backup, recurring_job) (longhorn_backup_state)"
+        },
+        {
+          "refId": "B",
+          "datasource": { "type": "prometheus", "uid": "${datasource}" },
+          "instant": true,
+          "format": "table",
+          "expr": "max by (volume, backup, recurring_job) (longhorn_backup_actual_size_bytes)\nand on (volume, backup, recurring_job)\n(max by (volume, backup, recurring_job) (longhorn_backup_state) == 3)"
+        }
+      ],
+      "transformations": [
+        { "id": "merge", "options": {} },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": { "Time": true },
+            "indexByName": { "volume": 0, "backup": 1, "recurring_job": 2, "Value #A": 3, "Value #B": 4 },
+            "renameByName": { "volume": "Longhorn volume", "backup": "Backup", "recurring_job": "Recurring job", "Value #A": "State", "Value #B": "Backup size" }
+          }
+        },
+        { "id": "sortBy", "options": { "sort": [{ "field": "State", "desc": true }] } }
+      ],
+      "options": { "showHeader": true, "cellHeight": "sm" },
+      "fieldConfig": {
+        "defaults": { "noValue": "—" },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "State" },
+            "properties": [
+              { "id": "custom.cellOptions", "value": { "type": "color-text" } },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": { "text": "New", "color": "text", "index": 0 },
+                      "1": { "text": "Pending", "color": "text", "index": 1 },
+                      "2": { "text": "In progress", "color": "blue", "index": 2 },
+                      "3": { "text": "Completed", "color": "green", "index": 3 },
+                      "4": { "text": "Error", "color": "red", "index": 4 },
+                      "5": { "text": "Unknown", "color": "orange", "index": 5 }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Backup size" },
+            "properties": [{ "id": "unit", "value": "bytes" }]
           }
         ]
       }

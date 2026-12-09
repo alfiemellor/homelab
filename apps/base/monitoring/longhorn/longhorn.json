@@ -501,14 +501,14 @@
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "instant": true,
           "format": "table",
-          "expr": "max by (pvc, pvc_namespace, node) (longhorn_volume_robustness)"
+          "expr": "max by (volume, pvc, pvc_namespace, node, robustness) (label_replace(longhorn_volume_robustness == 1, \"robustness\", \"$1\", \"state\", \"(.+)\"))"
         },
         {
           "refId": "B",
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "instant": true,
           "format": "table",
-          "expr": "max by (pvc, pvc_namespace, node) (longhorn_volume_state)"
+          "expr": "max by (volume, pvc, pvc_namespace, node, state) (longhorn_volume_state == 1)"
         }
       ],
       "transformations": [
@@ -516,20 +516,20 @@
         {
           "id": "organize",
           "options": {
-            "excludeByName": { "Time": true },
+            "excludeByName": { "Time": true, "volume": true, "Value #A": true, "Value #B": true },
             "indexByName": {
               "pvc_namespace": 0,
               "pvc": 1,
               "node": 2,
-              "Value #A": 3,
-              "Value #B": 4
+              "robustness": 3,
+              "state": 4
             },
             "renameByName": {
               "pvc_namespace": "Namespace",
               "pvc": "Volume",
               "node": "Engine node",
-              "Value #A": "Robustness",
-              "Value #B": "State"
+              "robustness": "Robustness",
+              "state": "State"
             }
           }
         }
@@ -555,10 +555,10 @@
                   {
                     "type": "value",
                     "options": {
-                      "0": { "text": "Unknown (detached)", "color": "text", "index": 0 },
-                      "1": { "text": "Healthy", "color": "green", "index": 1 },
-                      "2": { "text": "Degraded", "color": "orange", "index": 2 },
-                      "3": { "text": "Faulted", "color": "red", "index": 3 }
+                      "unknown": { "text": "Unknown", "color": "text", "index": 0 },
+                      "healthy": { "text": "Healthy", "color": "green", "index": 1 },
+                      "degraded": { "text": "Degraded", "color": "orange", "index": 2 },
+                      "faulted": { "text": "Faulted", "color": "red", "index": 3 }
                     }
                   }
                 ]
@@ -574,12 +574,12 @@
                   {
                     "type": "value",
                     "options": {
-                      "1": { "text": "Creating", "index": 0 },
-                      "2": { "text": "Attached", "index": 1 },
-                      "3": { "text": "Detached", "index": 2 },
-                      "4": { "text": "Attaching", "index": 3 },
-                      "5": { "text": "Detaching", "index": 4 },
-                      "6": { "text": "Deleting", "index": 5 }
+                      "creating": { "text": "Creating", "index": 0 },
+                      "attached": { "text": "Attached", "index": 1 },
+                      "detached": { "text": "Detached", "index": 2 },
+                      "attaching": { "text": "Attaching", "index": 3 },
+                      "detaching": { "text": "Detaching", "index": 4 },
+                      "deleting": { "text": "Deleting", "index": 5 }
                     }
                   }
                 ]

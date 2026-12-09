@@ -20,7 +20,7 @@ existingSecret: amex-tracker-secrets
 postgres:
   enabled: true
   instances: 1
-  storageClass: longhorn
+  storageClass: longhorn-db
   storageSize: 1Gi
 
 predeployDump:

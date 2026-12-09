@@ -1,0 +1,78 @@
+# qBittorrent's peer port is reachable from the internet (router forward to the
+# MetalLB IP on qbittorrent-bittorrent), so it is fenced off from the rest of
+# the cluster and LAN. The web UI/API only takes traffic from the internal
+# (tailnet) Envoy Gateway and the apps that drive it: Sonarr and Radarr (their
+# download client is qbittorrent.download.svc:8080), qui (a qBittorrent UI),
+# Prowlarr (can send grabs to a download client set in its UI) and Homarr's
+# status ping. Kubelet probes are always allowed.
+#
+# Out, it needs DNS, and trackers, DHT and peers on any port and protocol, but
+# only on the internet: LAN, cluster and tailnet ranges are excluded. The media
+# share needs no rule here: kubelet mounts NFS from the node, outside the pod's
+# network namespace, so letting the pod reach TrueNAS would only open a path for
+# a compromised pod to mount it (and anything else it exports to node IPs).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: qbittorrent
+  namespace: download
+spec:
+  podSelector:
+    matchLabels:
+      app: qbittorrent
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: networking
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: envoy
+              gateway.envoyproxy.io/owning-gateway-name: internal
+        - podSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values: [sonarr, radarr, prowlarr, qui]
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: dashboard
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: homarr
+      ports:
+        - protocol: TCP
+          port: 8080
+    # Peers from anywhere. externalTrafficPolicy: Local keeps their real source
+    # IPs, so there is nothing narrower to match on.
+    - ports:
+        - protocol: TCP
+          port: 50413
+        - protocol: UDP
+          port: 50413
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Trackers (HTTP/HTTPS/UDP), DHT and peers listen on arbitrary ports.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 169.254.0.0/16
+              - 100.64.0.0/10

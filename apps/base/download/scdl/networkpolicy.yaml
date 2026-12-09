@@ -1,7 +1,10 @@
 # scdl is reachable from the internet, so only the external Envoy
 # Gateway gets in, plus Homarr's status
 # ping of scdl.download.svc:8000. Nothing else in-cluster calls it and there
-# is no ServiceMonitor. Egress stays open: it downloads from SoundCloud.
+# is no ServiceMonitor. Out, it only needs DNS and HTTPS: yt-dlp's SoundCloud
+# extractor talks to soundcloud.com, api-v2.soundcloud.com and the sndcdn.com
+# media and artwork CDNs over HTTPS only (even for http:// track links). LAN,
+# cluster and tailnet ranges are excluded. Downloads go to a Longhorn volume.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -13,6 +16,7 @@ spec:
       app: scdl
   policyTypes:
     - Ingress
+    - Egress
   ingress:
     - from:
         - namespaceSelector:
@@ -31,3 +35,28 @@ spec:
       ports:
         - protocol: TCP
           port: 8000
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 169.254.0.0/16
+              - 100.64.0.0/10
+      ports:
+        - protocol: TCP
+          port: 443

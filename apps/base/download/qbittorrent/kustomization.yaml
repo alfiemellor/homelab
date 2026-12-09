@@ -8,3 +8,4 @@ resources:
   - service-bittorrent.yaml
   - httproute.yaml
   - pvc.yaml
+  - networkpolicy.yaml

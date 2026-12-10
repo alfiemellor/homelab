@@ -193,14 +193,14 @@ spec:
               waste by the replica count to see what it really costs the nodes.
 
     # ---------------------------------------------------------------------
-    # Replica health. Robustness: 0=unknown, 1=healthy, 2=degraded, 3=faulted.
+    # Replica health. The active robustness state has value 1.
     # Unknown is excluded deliberately - a detached volume reports it, and there
     # is a deliberately scaled-to-zero Minecraft server sitting in that state.
     # ---------------------------------------------------------------------
     - name: longhorn-volume-health
       rules:
         - alert: LonghornVolumeDegraded
-          expr: longhorn_volume_robustness == 2
+          expr: longhorn_volume_robustness{state="degraded"} == 1
           for: 30m
           labels:
             severity: warning
@@ -213,7 +213,7 @@ spec:
               written since the last one is one failure away from being lost.
 
         - alert: LonghornVolumeFaulted
-          expr: longhorn_volume_robustness == 3
+          expr: longhorn_volume_robustness{state="faulted"} == 1
           for: 5m
           labels:
             severity: critical

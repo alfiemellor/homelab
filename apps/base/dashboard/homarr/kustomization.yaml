@@ -9,7 +9,7 @@ helmCharts:
   - name: homarr
     releaseName: homarr
     version: 8.45.0
-    repo: https://homarr-labs.github.io/charts/
+    repo: oci://ghcr.io/homarr-labs/charts
     namespace: dashboard
     valuesFile: values.yaml
 resources:

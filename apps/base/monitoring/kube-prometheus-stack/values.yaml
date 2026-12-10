@@ -16,14 +16,14 @@ defaultRules:
     kubeApiserverHistogram: true
     kubeApiserverSlos: true
     kubelet: true
-    kubeProxy: true
+    kubeProxy: false
     kubePrometheusGeneral: true
     kubePrometheusNodeRecording: true
     kubernetesApps: true
     kubernetesResources: true
     kubernetesStorage: true
     kubernetesSystem: true
-    kubeScheduler: true
+    kubeScheduler: false
     kubeStateMetrics: true
     network: true
     node: true
@@ -77,6 +77,14 @@ alertmanager:
     enabled: false
 kubeApiServer:
   enabled: true
+# k3s runs these inside its own process without separate metrics endpoints,
+# so their targets and alerts would only ever report them as down
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
 kubelet:
   enabled: true
   serviceMonitor:

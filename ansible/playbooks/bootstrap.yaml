@@ -68,17 +68,12 @@
       delegate_to: localhost
       become: false
 
-    - name: Display ArgoCD admin password
-      shell: kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
-      register: argocd_password
-      changed_when: false
-
     - name: Output ArgoCD access information
       debug:
-        msg: 
+        msg:
           - "ArgoCD has been successfully installed"
           - "Username: admin"
-          - "Password: {{ argocd_password.stdout }}"
+          - "Fetch the initial password on demand with: kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d"
           - "To access the UI, run: kubectl port-forward svc/argocd-server -n argocd 8080:443"
           - "Then navigate to https://localhost:8080"
 

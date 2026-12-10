@@ -1,5 +1,5 @@
-# Postgres, Redis and RabbitMQ keep the chart's default credentials, so only
-# Plane itself and the Envoy Gateway proxies may connect to anything here.
+# Postgres, Redis and RabbitMQ keep the chart's default credentials, so access
+# from outside the namespace goes through Envoy or a workload-specific rule.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -15,3 +15,29 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: networking
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-plane-web-tailnet
+  namespace: project-management
+spec:
+  podSelector:
+    matchLabels:
+      app.name: project-management-plane-web
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tailscale
+          podSelector:
+            matchLabels:
+              tailscale.com/managed: "true"
+              tailscale.com/parent-resource-ns: project-management
+              tailscale.com/parent-resource-type: svc
+              tailscale.com/parent-resource: plane-web-tailnet
+      ports:
+        - protocol: TCP
+          port: 3000

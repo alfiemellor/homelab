@@ -1,0 +1,42 @@
+# Homarr's HTTP checks use one Tailscale egress proxy per OCI app.
+apiVersion: v1
+kind: Service
+metadata:
+  name: oci-plane
+  annotations:
+    tailscale.com/tailnet-fqdn: oci-plane.tailnet-fbf1.ts.net
+spec:
+  type: ExternalName
+  externalName: placeholder
+  ports:
+    - name: http
+      port: 3000
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: oci-windshift
+  annotations:
+    tailscale.com/tailnet-fqdn: oci-windshift.tailnet-fbf1.ts.net
+spec:
+  type: ExternalName
+  externalName: placeholder
+  ports:
+    - name: http
+      port: 8080
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: oci-longhorn
+  annotations:
+    tailscale.com/tailnet-fqdn: oci-longhorn.tailnet-fbf1.ts.net
+spec:
+  type: ExternalName
+  externalName: placeholder
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP

@@ -3,6 +3,9 @@ kind: Service
 metadata:
   name: windshift
   namespace: project-management
+  annotations:
+    tailscale.com/expose: "true"
+    tailscale.com/hostname: oci-windshift
   labels:
     app: windshift
 spec:

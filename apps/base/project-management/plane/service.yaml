@@ -1,0 +1,15 @@
+# Tailscale needs a ClusterIP to forward traffic to the chart's web pods.
+apiVersion: v1
+kind: Service
+metadata:
+  name: plane-web-tailnet
+  annotations:
+    tailscale.com/expose: "true"
+    tailscale.com/hostname: oci-plane
+spec:
+  selector:
+    app.name: project-management-plane-web
+  ports:
+    - name: http
+      port: 3000
+      protocol: TCP

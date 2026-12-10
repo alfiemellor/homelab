@@ -193,9 +193,9 @@ what they need and blocks private ranges (`10/8`, `172.16/12`, `192.168/16`,
   show in plans; use `terraform apply -replace` to roll one out.
 - OCI cannot resolve `*.ts.net` from CoreDNS; use tailnet IPs in in-cluster config
   that must reach home services.
-- Home pods can't reach tailnet IPs either (the nodes aren't on the tailnet;
-  only the Tailscale operator's proxies are), so e.g. Homarr can't status-ping
-  OCI apps.
+- Home pods can't reach tailnet IPs directly (only the Tailscale operator's
+  proxies are on the tailnet). Homarr reaches Plane, Windshift and OCI Longhorn
+  through their egress Services in `dashboard`.
 - Homarr's boards, apps and integrations live only in its SQLite database
   (managed in the UI, not git), so the Longhorn backup of `homarr-database` is
   the only copy. Keep it backed up.

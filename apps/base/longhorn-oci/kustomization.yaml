@@ -6,6 +6,18 @@ resources:
   - servicemonitor.yaml
   - networkpolicy.yaml
   - recurringjobs.yaml
+patches:
+  - target:
+      kind: Service
+      name: longhorn-frontend
+    patch: |-
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: longhorn-frontend
+        annotations:
+          tailscale.com/expose: "true"
+          tailscale.com/hostname: oci-longhorn
 helmCharts:
   # Keep in step with base/longhorn. Renovate bumps both, and the two clusters
   # should run the same Longhorn version.

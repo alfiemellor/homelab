@@ -5,6 +5,7 @@ resources:
   - secret.yaml
   - networkpolicy.yaml
   - httproute.yaml
+  - service.yaml
 helmCharts:
   - name: plane-ce
     repo: https://helm.plane.so

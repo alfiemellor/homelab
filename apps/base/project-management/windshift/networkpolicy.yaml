@@ -1,6 +1,5 @@
-# allow-plane-and-ingress only admits this namespace and the networking namespace
-# (Envoy). The CloudNativePG operator also has to reach each instance's status
-# endpoint on 8000, or it can't manage the cluster.
+# The CloudNativePG operator needs access to each instance's status endpoint
+# on 8000 to manage the cluster.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -20,3 +19,29 @@ spec:
       ports:
         - protocol: TCP
           port: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-windshift-tailnet
+  namespace: project-management
+spec:
+  podSelector:
+    matchLabels:
+      app: windshift
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tailscale
+          podSelector:
+            matchLabels:
+              tailscale.com/managed: "true"
+              tailscale.com/parent-resource-ns: project-management
+              tailscale.com/parent-resource-type: svc
+              tailscale.com/parent-resource: windshift
+      ports:
+        - protocol: TCP
+          port: 8080

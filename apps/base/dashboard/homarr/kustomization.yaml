@@ -16,3 +16,21 @@ resources:
   - httproute.yaml
   - onepassworditem.yaml
   - networkpolicy.yaml
+patches:
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: homarr
+      spec:
+        template:
+          spec:
+            containers:
+              - name: homarr
+                # Homarr can start slowly when the Pi is under load.
+                startupProbe:
+                  httpGet:
+                    path: /api/health/live
+                    port: 7575
+                  periodSeconds: 10
+                  failureThreshold: 30

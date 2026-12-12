@@ -35,6 +35,12 @@
       "matchDatasources": ["helm"],
       "matchPackageNames": ["longhorn"],
       "separateMultipleMinor": true
+    },
+    {
+      "description": "Plex tags look like 1.43.6.11212-fa660d0cd; the hash suffix changes every release, which default docker versioning reads as an incompatible variant. Also skips the per-arch -amd64/-arm64 tags",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["plexinc/pms-docker"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)-[0-9a-f]+$"
     }
   ],
   "prConcurrentLimit": 0,

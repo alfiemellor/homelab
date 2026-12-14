@@ -5,6 +5,9 @@ crds:
     forceConflicts: true
 defaultRules:
   create: true
+  disabled:
+    # prometheusrule.yaml replaces both byte-capacity rules to exempt the media NFS PVCs.
+    KubePersistentVolumeFillingUp: true
   rules:
     alertmanager: true
     etcd: true

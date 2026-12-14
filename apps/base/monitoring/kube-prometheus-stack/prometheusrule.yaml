@@ -1,0 +1,74 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: pvc-capacity
+  namespace: monitoring
+spec:
+  groups:
+    - name: pvc-capacity
+      rules:
+        - record: kubelet_volume_stats_available_bytes:media_nfs
+          expr: |-
+            kubelet_volume_stats_available_bytes{job="kubelet", metrics_path="/metrics", namespace="media", persistentvolumeclaim="plex-media"}
+            or
+            kubelet_volume_stats_available_bytes{job="kubelet", metrics_path="/metrics", namespace="download", persistentvolumeclaim=~"radarr-media|sonarr-media|qbittorrent-media-nfs"}
+
+        # Match the chart's kubernetes-storage rules when upgrading kube-prometheus-stack.
+        - alert: KubePersistentVolumeFillingUp
+          expr: |-
+            (
+              kubelet_volume_stats_available_bytes{job="kubelet", namespace=~".*", metrics_path="/metrics"}
+                /
+              kubelet_volume_stats_capacity_bytes{job="kubelet", namespace=~".*", metrics_path="/metrics"}
+            ) < 0.03
+            and
+            kubelet_volume_stats_used_bytes{job="kubelet", namespace=~".*", metrics_path="/metrics"} > 0
+            unless on (cluster, namespace, persistentvolumeclaim)
+            kube_persistentvolumeclaim_access_mode{access_mode="ReadOnlyMany"} == 1
+            unless on (cluster, namespace, persistentvolumeclaim)
+            kube_persistentvolumeclaim_labels{label_excluded_from_alerts="true"} == 1
+            unless on (cluster, namespace, persistentvolumeclaim)
+            kubelet_volume_stats_available_bytes:media_nfs
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            description: The PersistentVolume claimed by {{ $labels.persistentvolumeclaim }} in Namespace {{ $labels.namespace }} {{ with $labels.cluster -}} on Cluster {{ . }} {{- end }} is only {{ $value | humanizePercentage }} free.
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/kubernetes/kubepersistentvolumefillingup
+            summary: PersistentVolume is filling up.
+
+        - alert: KubePersistentVolumeFillingUp
+          expr: |-
+            (
+              kubelet_volume_stats_available_bytes{job="kubelet", namespace=~".*", metrics_path="/metrics"}
+                /
+              kubelet_volume_stats_capacity_bytes{job="kubelet", namespace=~".*", metrics_path="/metrics"}
+            ) < 0.15
+            and
+            kubelet_volume_stats_used_bytes{job="kubelet", namespace=~".*", metrics_path="/metrics"} > 0
+            and
+            predict_linear(kubelet_volume_stats_available_bytes{job="kubelet", namespace=~".*", metrics_path="/metrics"}[6h], 4 * 24 * 3600) < 0
+            unless on (cluster, namespace, persistentvolumeclaim)
+            kube_persistentvolumeclaim_access_mode{access_mode="ReadOnlyMany"} == 1
+            unless on (cluster, namespace, persistentvolumeclaim)
+            kube_persistentvolumeclaim_labels{label_excluded_from_alerts="true"} == 1
+            unless on (cluster, namespace, persistentvolumeclaim)
+            kubelet_volume_stats_available_bytes:media_nfs
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            description: Based on recent sampling, the PersistentVolume claimed by {{ $labels.persistentvolumeclaim }} in Namespace {{ $labels.namespace }} {{ with $labels.cluster -}} on Cluster {{ . }} {{- end }} is expected to fill up within four days. Currently {{ $value | humanizePercentage }} is available.
+            runbook_url: https://runbooks.prometheus-operator.dev/runbooks/kubernetes/kubepersistentvolumefillingup
+            summary: PersistentVolume is filling up.
+
+        # The share runs at max storage by design. Return to about 80% used once more drives are added.
+        # Zero available bytes from kubelet means the NFS filesystem has no space for new writes.
+        - alert: MediaNFSShareFull
+          expr: kubelet_volume_stats_available_bytes:media_nfs <= 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: The TrueNAS media share is full.
+            description: The NFS filesystem mounted by {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} has no space available for new writes.

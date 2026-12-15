@@ -6,7 +6,31 @@ all:
   children:
     oci:
       hosts:
+        oci-k3s-server:
+          # Host vars (not group vars) because group_vars/all.yml would
+          # otherwise override them with the home flags. Same flags and SANs as
+          # terraform/modules/instance/templates/user_data.sh, which the
+          # installer must be rerun with or the server loses them.
+          # shortcut: the flags are expanded by the remote shell, so this only
+          # works for the server hosts' own tailscale and hostname -I.
+          k3s_server_exec: >-
+            --cluster-init
+            --disable traefik
+            --disable servicelb
+            --node-ip=$(hostname -I | awk '{print $1}')
+            --tls-san=$(hostname -I | awk '{print $1}')
+            --tls-san=$(tailscale ip -4)
+            --tls-san=$(hostname)
+            --tls-san=$(tailscale status --json | python3 -c "import json,sys; print(json.load(sys.stdin)['Self']['DNSName'].rstrip('.'))")
+          # Agents joined via the server's private IP; keep that rather than the tailnet name.
+          k3s_join_host: "{{ ansible_default_ipv4.address }}"
+        oci-k3s-worker-1: {}
+    # The groups k3s-upgrade.yaml targets (same names as the home inventory).
+    master:
+      hosts:
         oci-k3s-server: {}
+    workers:
+      hosts:
         oci-k3s-worker-1: {}
   vars:
     k3s_server_host: oci-k3s-server

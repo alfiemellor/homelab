@@ -17,6 +17,18 @@
     k3s_target_cmp: "{{ k3s_version[1:] | replace('+k3s', '.') }}"
     k3s_installed_cmp: "{{ k3s_installed_version[1:] | replace('+k3s', '.') }}"
   tasks:
+    # Without this, an inventory missing the master or workers group makes
+    # those plays match no hosts and the run still reports success.
+    - name: Refuse to run without hosts to upgrade
+      assert:
+        that:
+          - groups['master'] | default([]) | length == 1
+          - groups['workers'] | default([]) | length > 0
+        fail_msg: >-
+          The inventory needs exactly one host in the master group and at least
+          one in workers, or the upgrade plays have nothing to do.
+      run_once: true
+
     - name: Get installed k3s version
       command: k3s --version
       register: k3s_version_raw
@@ -104,7 +116,7 @@
 
     - name: Publish join details for the worker play
       set_fact:
-        k3s_join_url: "https://{{ ansible_host }}:{{ k3s_api_port }}"
+        k3s_join_url: "https://{{ k3s_join_host | default(ansible_host) }}:{{ k3s_api_port }}"
         k3s_join_token: "{{ k3s_node_token.content | b64decode | trim }}"
       no_log: true
 
@@ -130,7 +142,7 @@
 
         - name: Install the join token
           copy:
-            content: "{{ hostvars['k3s-01'].k3s_join_token }}\n"
+            content: "{{ hostvars[groups['master'][0]].k3s_join_token }}\n"
             dest: "{{ k3s_token_path }}"
             owner: root
             group: root
@@ -141,7 +153,7 @@
           shell: |
             curl -sfL https://get.k3s.io | \
               INSTALL_K3S_VERSION={{ k3s_version }} \
-              K3S_URL={{ hostvars['k3s-01'].k3s_join_url }} \
+              K3S_URL={{ hostvars[groups['master'][0]].k3s_join_url }} \
               K3S_TOKEN_FILE={{ k3s_token_path }} sh -
 
         - name: Wait for the node to report Ready

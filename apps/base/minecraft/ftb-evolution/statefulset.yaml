@@ -27,7 +27,7 @@ spec:
                 - x86
       containers:
         - name: minecraft-server
-          image: itzg/minecraft-server:latest
+          image: itzg/minecraft-server:2026.12.0@sha256:a24eddcd8030a3d1debf24ab0a569203838481abf77bcf8225c9ee4254b066b1
           env:
             - name: EULA
               value: "TRUE"

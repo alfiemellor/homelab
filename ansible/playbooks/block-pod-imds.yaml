@@ -9,6 +9,11 @@
 # The same address is also the VCN DNS resolver on port 53, which CoreDNS (a
 # pod) forwards to via the node's resolv.conf, so DNS is let through. IMDS is
 # HTTP on port 80 and stays dropped, as does everything else (e.g. NTP on 123).
+#
+# New instances get the same rules from first-boot user_data
+# (terraform/modules/instance/templates/user_data.sh) before k3s starts; this
+# play covers nodes launched before that and re-asserts the rules. Change both
+# together, keeping the rule comments identical.
 - name: Block pods from the OCI instance metadata service
   hosts: all
   become: true

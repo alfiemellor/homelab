@@ -56,6 +56,13 @@ module "oci_k3s_server" {
   freeform_tags           = { Name = "oci-k3s-server" }
 }
 
+check "k3s_server_private_ip" {
+  assert {
+    condition     = module.oci_k3s_server[0].private_ip == local.k3s_server_private_ip
+    error_message = "oci-k3s-server's private IP (${module.oci_k3s_server[0].private_ip}) differs from local.k3s_server_private_ip (${local.k3s_server_private_ip}). Workers join the pinned address, so replace the server and every worker to roll out a change."
+  }
+}
+
 module "oci_k3s_workers" {
   source                  = "./modules/instance"
   depends_on              = [module.oci_network, module.oci_k3s_server]

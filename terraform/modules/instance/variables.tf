@@ -21,6 +21,11 @@ variable "k3s_server_private_ip" {
   type        = string
   default     = ""
 }
+variable "private_ip" {
+  description = "Fixed private IP for the instance's primary VNIC; null lets OCI pick one"
+  type        = string
+  default     = null
+}
 variable "boot_volume_size_in_gbs" {
   type    = number
   default = 50

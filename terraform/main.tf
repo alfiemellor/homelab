@@ -1,6 +1,11 @@
 locals {
   k3s_worker_count = 1
   k3s_version      = yamldecode(file("${path.module}/k3s-version.yaml")).k3s_version
+
+  # Fixed so a replacement server comes back on the address the worker's
+  # first-boot user_data already points at (K3S_URL). Must sit inside the
+  # core-subnet CIDR (10.0.1.0/24).
+  k3s_server_private_ip = "10.0.1.86"
 }
 
 resource "random_string" "k3s_token" {
@@ -46,6 +51,7 @@ module "oci_k3s_server" {
   cluster_token           = random_string.k3s_token.result
   k3s_version             = local.k3s_version
   tailscale_auth_key      = var.tailscale_auth_key
+  private_ip              = local.k3s_server_private_ip
   boot_volume_size_in_gbs = 100
   freeform_tags           = { Name = "oci-k3s-server" }
 }
@@ -66,7 +72,7 @@ module "oci_k3s_workers" {
   cluster_token           = random_string.k3s_token.result
   k3s_version             = local.k3s_version
   tailscale_auth_key      = var.tailscale_auth_key
-  k3s_server_private_ip   = module.oci_k3s_server[0].private_ip
+  k3s_server_private_ip   = local.k3s_server_private_ip
   boot_volume_size_in_gbs = 100
   freeform_tags           = { Name = "oci-k3s-worker-${count.index + 1}" }
 }

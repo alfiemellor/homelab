@@ -29,3 +29,41 @@ spec:
   concurrency: 1
   groups:
     - default
+---
+# Home only. HL-132: k3s-01's Longhorn disk was 77% full because volumes hold far
+# more than their filesystems use. Two causes: manual snapshots (first-backup-*,
+# expand-*, ad-hoc) that no recurring job ever removes (backup snapshots are
+# already auto-cleaned), and blocks freed inside the filesystem that the sparse
+# replica file never gives back (Plex transcode, Loki, Prometheus).
+# Keeps the 2 newest snapshots, which covers the latest daily and weekly backup
+# snapshots, so incremental backups carry on. Only snapshots are deleted;
+# backups in the TrueNAS target are never touched. Runs before the trim so the
+# trim can release blocks that those snapshots were pinning.
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: snapshot-delete-weekly
+  namespace: longhorn
+spec:
+  task: snapshot-delete
+  cron: "0 3 * * 0"
+  retain: 2
+  concurrency: 1
+  groups:
+    - default
+---
+# Also in the no-backup group: those volumes (Plex transcode, Loki, Prometheus)
+# hold the most reclaimable space and have no snapshots to worry about.
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: filesystem-trim-weekly
+  namespace: longhorn
+spec:
+  task: filesystem-trim
+  cron: "0 4 * * 0"
+  retain: 0
+  concurrency: 1
+  groups:
+    - default
+    - no-backup

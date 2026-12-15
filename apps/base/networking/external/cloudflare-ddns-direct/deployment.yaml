@@ -13,24 +13,44 @@ spec:
       labels:
         app: cloudflare-ddns-direct
     spec:
+      # favonia/cloudflare-ddns replaced oznu/cloudflare-ddns, which has had no
+      # release since 2021. It is a static Go binary, so it runs non-root with a
+      # read-only root filesystem and no capabilities.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
       containers:
       - name: cloudflare-ddns-direct
-        image: oznu/cloudflare-ddns:latest
+        image: favonia/cloudflare-ddns:1.18.0@sha256:345b41895a8846d74c62d30bd27e61101a754f8ab8da10c68115823883803afb
         resources:
           requests:
-            memory: "64Mi"
-            cpu: "50m"
+            memory: "16Mi"
+            cpu: "10m"
           limits:
-            memory: "256Mi"
+            memory: "64Mi"
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
         env:
-        - name: API_KEY
+        # The 1Password field is still called apiKey from the oznu days; it
+        # holds a scoped API token (oznu sent it as a Bearer token), which is
+        # what CLOUDFLARE_API_TOKEN expects.
+        - name: CLOUDFLARE_API_TOKEN
           valueFrom:
             secretKeyRef:
               name: cloudflare-api-token
               key: apiKey
-        - name: ZONE
-          value: "mellor.dev"
-        - name: SUBDOMAIN
-          value: "direct"
+        - name: DOMAINS
+          value: "direct.mellor.dev"
+        # PROXIED only applies when the updater creates a record; it does not
+        # flip the proxy status of an existing one.
         - name: PROXIED
           value: "false"
+        # oznu only managed A records; keep it that way.
+        - name: IP6_PROVIDER
+          value: "none"
+        - name: TZ
+          value: "Europe/London"

@@ -1,0 +1,51 @@
+# OCI only: ansible-playbook -i inventory.oci.yaml playbooks/oci-k3s-snapshots.yaml
+#
+# Writes the OCI server's scheduled k3s etcd snapshots to the TrueNAS NFS share
+# instead of its own disk, so losing the boot volume doesn't lose the cluster
+# objects and volume bindings (Longhorn backups only cover volume data). NFS
+# over the tailnet reuses what Longhorn's OCI backups already use, so there are
+# no new credentials; TrueNAS Cloud Sync then copies the dataset to Google Drive.
+# user_data.sh does the same on first boot; keep the two in step.
+#
+# Prerequisite: the apps/k3s-oci-snapshots dataset exists on TrueNAS and is
+# exported over NFS to the OCI server's tailnet IP (docs/oci-k3s-restore.md).
+# Restarting k3s briefly interrupts the API server; workloads keep running.
+- name: Ship OCI k3s etcd snapshots to TrueNAS
+  hosts: oci-k3s-server
+  become: true
+  vars:
+    snapshot_mount: /mnt/k3s-snapshots
+    snapshot_nfs: "100.121.50.68:/mnt/vol1/apps/k3s-oci-snapshots" # tailnet IP: CoreDNS can't resolve *.ts.net
+  tasks:
+    - name: Install the NFS client
+      apt:
+        name: nfs-common
+        state: present
+        update_cache: true
+
+    # nofail + _netdev so a TrueNAS outage never stops the node booting. k3s
+    # would then snapshot to the empty mount point on local disk, which is no
+    # worse than before this change.
+    - name: Mount the snapshot share
+      mount:
+        path: "{{ snapshot_mount }}"
+        src: "{{ snapshot_nfs }}"
+        fstype: nfs
+        opts: nfsvers=4,_netdev,nofail
+        state: mounted
+
+    - name: Point k3s snapshots at the share
+      copy:
+        dest: /etc/rancher/k3s/config.yaml.d/etcd-snapshots.yaml
+        content: |
+          etcd-snapshot-dir: {{ snapshot_mount }}
+          etcd-snapshot-schedule-cron: "0 */12 * * *"
+          etcd-snapshot-retention: 14
+        mode: "0644"
+      notify: Restart k3s
+
+  handlers:
+    - name: Restart k3s
+      systemd:
+        name: k3s
+        state: restarted

@@ -240,3 +240,28 @@ spec:
               target shows as available in the Longhorn UI. On OCI it's the TrueNAS
               NFS share over the tailnet, so a Tailscale ACL change or TrueNAS being
               down shows up here first.
+
+        # LonghornBackupFailed needs an error record, so it stays silent when the
+        # recurring job stops launching at all. The daily job should land well
+        # inside 36h (a missed night plus slack); volumes that opted out of the
+        # default group are excluded, as in the dashboard's coverage table.
+        # Volumes that never had a backup (last_backup_at == 0) are not matched
+        # here; the dashboard shows them as "No successful backup".
+        - alert: LonghornBackupStale
+          expr: |
+            (time() - (max by (pvc_namespace, pvc, volume) (longhorn_volume_last_backup_at) > 0)) > 36 * 3600
+            unless on (pvc_namespace, pvc)
+            label_replace(
+              label_replace(kube_persistentvolumeclaim_labels{label_recurring_job_group_longhorn_io_no_backup="enabled"}, "pvc_namespace", "$1", "namespace", "(.+)"),
+              "pvc", "$1", "persistentvolumeclaim", "(.+)"
+            )
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "No successful backup of {{ $labels.pvc_namespace }}/{{ $labels.pvc }} for over 36h"
+            description: >-
+              The last successful backup is older than the daily schedule allows, but
+              nothing has failed, so the recurring job (backup-daily) is probably not
+              launching. Check the RecurringJob and the volume's job groups in the
+              Longhorn UI, and that the backup target is available.

@@ -50,23 +50,24 @@
       retries: 30
       delay: 10
 
-    - name: Get repository path
-      command: git rev-parse --show-toplevel
-      register: repo_path
-      changed_when: false
-      become: false
-      delegate_to: localhost
-
-    - name: Get home app of apps manifest path
-      set_fact:
-        app_of_apps_path: "{{ repo_path.stdout }}/apps/argocd/clusters/home.yaml"
+    # Applied on the server with k3s kubectl, never from the operator machine:
+    # its current kube context could point at another cluster running Argo CD,
+    # and the home registration would land there instead of on home.
+    - name: Copy home app of apps manifest to the server
+      copy:
+        src: "{{ playbook_dir }}/../../apps/argocd/clusters/home.yaml"
+        dest: /tmp/argocd-home-apps.yaml
+        mode: "0644"
 
     - name: Bootstrap app of apps
-      command: kubectl apply -f "{{ app_of_apps_path }}"
+      command: k3s kubectl apply -f /tmp/argocd-home-apps.yaml
       register: bootstrap_result
       changed_when: bootstrap_result.rc == 0
-      delegate_to: localhost
-      become: false
+
+    - name: Remove copied app of apps manifest
+      file:
+        path: /tmp/argocd-home-apps.yaml
+        state: absent
 
     - name: Output ArgoCD access information
       debug:

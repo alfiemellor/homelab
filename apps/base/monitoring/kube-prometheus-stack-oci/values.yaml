@@ -8,8 +8,8 @@ crds:
     forceConflicts: true
 grafana:
   enabled: false
-# The home Alertmanager has no receivers configured, so a second one here
-# would deliver alerts nowhere too
+# Alerts go to the home Alertmanager (and its Discord receiver) instead, see
+# prometheus.prometheusSpec.additionalAlertManagerConfigs
 alertmanager:
   enabled: false
 # k3s runs these inside its own process without separate metrics endpoints,
@@ -72,6 +72,11 @@ prometheus:
     replicas: 1
     externalLabels:
       cluster: oci
+    # Static target rather than spec.alerting: the operator discovers
+    # Alertmanagers from Endpoints, which an ExternalName egress Service lacks.
+    additionalAlertManagerConfigs:
+      - static_configs:
+          - targets: ["home-alertmanager.monitoring.svc:9093"]
     resources:
       requests:
         cpu: 100m

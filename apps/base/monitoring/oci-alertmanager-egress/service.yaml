@@ -1,0 +1,18 @@
+# The home Alertmanager, reached from the OCI cluster over the tailnet through a
+# Tailscale egress proxy. Used by the OCI Prometheus (additionalAlertManagerConfigs
+# in kube-prometheus-stack-oci/values.yaml). The tailnet name is
+# the hostname set on the home Alertmanager Service. Needs tailnet policy kept
+# outside git: see the comment on that Service in kube-prometheus-stack/values.yaml.
+apiVersion: v1
+kind: Service
+metadata:
+  name: home-alertmanager
+  annotations:
+    tailscale.com/tailnet-fqdn: home-alertmanager.tailnet-fbf1.ts.net
+spec:
+  type: ExternalName
+  externalName: placeholder
+  ports:
+    - name: http
+      port: 9093
+      protocol: TCP

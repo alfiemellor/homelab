@@ -602,7 +602,7 @@
           "datasource": { "type": "prometheus", "uid": "${datasource}" },
           "instant": true,
           "format": "table",
-          "expr": "(\n  (2 + 0 * max by (pvc_namespace, pvc, volume) (longhorn_volume_last_backup_at))\n  and on (pvc_namespace, pvc)\n  label_replace(\n    label_replace(kube_persistentvolumeclaim_labels{label_recurring_job_group_longhorn_io_no_backup=\"enabled\"}, \"pvc_namespace\", \"$1\", \"namespace\", \"(.+)\"),\n    \"pvc\", \"$1\", \"persistentvolumeclaim\", \"(.+)\"\n  )\n)\nor (\n  (\n    (max by (pvc_namespace, pvc, volume) (longhorn_volume_last_backup_at) > bool 0)\n    * (1 + 2 * ((time() - max by (pvc_namespace, pvc, volume) (longhorn_volume_last_backup_at)) > bool 129600))\n  )\n  and on () (max(up{job=\"kube-state-metrics\"}) == 1)\n)\nor (-1 + 0 * max by (pvc_namespace, pvc, volume) (longhorn_volume_last_backup_at))"
+          "expr": "(\n  (2 + 0 * max by (pvc_namespace, pvc, volume) (longhorn_volume_last_backup_at))\n  and on (pvc_namespace, pvc)\n  label_replace(\n    label_replace(kube_persistentvolumeclaim_labels{label_recurring_job_group_longhorn_io_no_backup=\"enabled\"}, \"pvc_namespace\", \"$1\", \"namespace\", \"(.+)\"),\n    \"pvc\", \"$1\", \"persistentvolumeclaim\", \"(.+)\"\n  )\n)\nor (\n  (\n    (max by (pvc_namespace, pvc, volume) (longhorn_volume_last_backup_at) > bool 0)\n    * (1 - 0.5 * ((time() - max by (pvc_namespace, pvc, volume) (longhorn_volume_last_backup_at)) > bool 129600))\n  )\n  and on () (max(up{job=\"kube-state-metrics\"}) == 1)\n)\nor (-1 + 0 * max by (pvc_namespace, pvc, volume) (longhorn_volume_last_backup_at))"
         },
         {
           "refId": "B",
@@ -640,9 +640,9 @@
                     "options": {
                       "-1": { "text": "PVC labels unavailable", "color": "orange", "index": 0 },
                       "0": { "text": "No successful backup", "color": "red", "index": 1 },
-                      "1": { "text": "Backed up", "color": "green", "index": 2 },
-                      "2": { "text": "Opted out", "color": "text", "index": 3 },
-                      "3": { "text": "Stale (>36h)", "color": "red", "index": 4 }
+                      "0.5": { "text": "Stale (>36h)", "color": "red", "index": 2 },
+                      "1": { "text": "Backed up", "color": "green", "index": 3 },
+                      "2": { "text": "Opted out", "color": "text", "index": 4 }
                     }
                   }
                 ]

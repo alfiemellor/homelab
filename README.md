@@ -48,8 +48,8 @@ I also run a cluster on Oracle Cloud's free tier. The terraform for this deploys
   nightly to TrueNAS and from there to Google Drive. Media is mounted from TrueNAS
   over NFS.
 - **Nodes:** the home nodes are set up and upgraded with Ansible playbooks; the
-  Oracle Cloud nodes are created by Terraform and bootstrap k3s and Tailscale on
-  first boot.
+  Oracle Cloud nodes are created by Terraform, bootstrap k3s and Tailscale on
+  first boot, and are upgraded with the same k3s upgrade playbook.
 - **Updates:** Renovate opens PRs automatically for new container image and Helm
   chart versions.
 

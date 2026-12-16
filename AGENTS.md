@@ -200,6 +200,11 @@ what they need and blocks private ranges (`10/8`, `172.16/12`, `192.168/16`,
 - Home pods can't reach tailnet IPs directly (only the Tailscale operator's
   proxies are on the tailnet). Homarr reaches Plane, Windshift and OCI Longhorn
   through their egress Services in `dashboard`.
+- OCI Prometheus sends alerts to the home Alertmanager over the tailnet
+  (`apps/base/monitoring/oci-alertmanager-egress`, proxy tag `tag:home-alertmanager`).
+  This depends on tailnet policy kept outside git (the `tagOwners` entry plus the
+  `tag:oci-k8s` to `tag:home-alertmanager:9093` grant); if it is lost, OCI alerts
+  stop silently.
 - Homarr's boards, apps and integrations live only in its SQLite database
   (managed in the UI, not git), so the Longhorn backup of `homarr-database` is
   the only copy. Keep it backed up.

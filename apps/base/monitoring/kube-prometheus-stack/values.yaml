@@ -56,9 +56,24 @@ grafana:
 alertmanager:
   fullnameOverride: alertmanager
   enabled: true
+  # Also receives the OCI Prometheus's alerts, over the tailnet only (OCI
+  # reaches it through apps/base/monitoring/oci-alertmanager-egress).
+  # The dedicated tag keeps this the only home proxy OCI can reach; the
+  # Alertmanager API is unauthenticated, so the grant must stay narrow. The
+  # tailnet policy (outside git) needs: tag:home-alertmanager in tagOwners
+  # (owned by tag:k8s-operator, or the operator can't apply it), and one grant
+  # tag:oci-k8s -> tag:home-alertmanager on port 9093 only.
+  service:
+    annotations:
+      tailscale.com/expose: "true"
+      tailscale.com/hostname: home-alertmanager
+      tailscale.com/tags: "tag:home-alertmanager"
   config:
     route:
       receiver: "null"
+      # Separate Discord messages for OCI and home alerts (OCI's Prometheus
+      # sets cluster=oci); the cluster label also shows in the message.
+      group_by: ["namespace", "cluster"]
       routes:
         - receiver: "null"
           matchers:
@@ -72,6 +87,21 @@ alertmanager:
         discord_configs:
           - webhook_url_file: /etc/alertmanager/secrets/alertmanager-discord/webhook-url
             send_resolved: true
+    # The chart's default rules plus `cluster` in `equal`, so an OCI critical
+    # can't mute a home warning (or vice versa) now that both clusters share
+    # this Alertmanager. Home alerts have no cluster label; a missing label
+    # equals a missing label, so home-to-home inhibition still works.
+    inhibit_rules:
+      - source_matchers: ["severity = critical"]
+        target_matchers: ["severity =~ warning|info"]
+        equal: ["namespace", "alertname", "cluster"]
+      - source_matchers: ["severity = warning"]
+        target_matchers: ["severity = info"]
+        equal: ["namespace", "alertname", "cluster"]
+      - source_matchers: ["alertname = InfoInhibitor"]
+        target_matchers: ["severity = info"]
+        equal: ["namespace", "cluster"]
+      - target_matchers: ["alertname = InfoInhibitor"]
   alertmanagerSpec:
     externalUrl: https://alertmanager.mellor.dev
     secrets:

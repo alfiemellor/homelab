@@ -8,6 +8,17 @@ iptables -t mangle -F
 iptables -F
 iptables -X
 
+# Block pods from the metadata service (which serves this script, and so the
+# k3s token) before k3s exists to run any. These mirror
+# ansible/playbooks/block-pod-imds.yaml rule for rule, comments included, so a
+# later run of the play sees them as present; keep the two identical. Inserted
+# in the play's order so the DNS ACCEPTs end up above the DROP.
+iptables -t raw -I PREROUTING -s 10.42.0.0/16 -d 169.254.169.254 -j DROP -m comment --comment "Block pods from OCI IMDS (playbooks/block-pod-imds.yaml)"
+for proto in udp tcp; do
+    iptables -t raw -I PREROUTING -s 10.42.0.0/16 -d 169.254.169.254 -p "$proto" --dport 53 -j ACCEPT -m comment --comment "Allow pod DNS to OCI VCN resolver (playbooks/block-pod-imds.yaml)"
+done
+
+# Persists the raw rules above too, so they come back on every boot.
 netfilter-persistent save
 
 # Join the tailnet before anything else. The security list only allows

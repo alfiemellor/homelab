@@ -191,6 +191,10 @@ what they need and blocks private ranges (`10/8`, `172.16/12`, `192.168/16`,
   `terraform/modules/instance/main.tf`) so edits to the pin, the template,
   `cluster_token` or `tailscale_auth_key` don't replace running nodes and won't
   show in plans; use `terraform apply -replace` to roll one out.
+- The OCI server's private IP is pinned by `k3s_server_private_ip` in
+  `terraform/main.tf` because each worker's `K3S_URL` is baked in at first boot.
+  Changing it means replacing the server and every worker; the instance module
+  also ignores `private_ip`, so only the `check` block's plan warning shows it.
 - OCI cannot resolve `*.ts.net` from CoreDNS; use tailnet IPs in in-cluster config
   that must reach home services.
 - Home pods can't reach tailnet IPs directly (only the Tailscale operator's

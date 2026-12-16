@@ -7,6 +7,7 @@ resource "oci_core_instance" "instance" {
   create_vnic_details {
     subnet_id        = var.subnet_id
     assign_public_ip = true
+    private_ip       = var.private_ip
   }
 
   source_details {
@@ -35,7 +36,10 @@ resource "oci_core_instance" "instance" {
   freeform_tags = var.freeform_tags
 
   # OCI accepts user data only at launch. Changes should apply on the next rebuild.
+  # private_ip is ForceNew on the VNIC and the running instances have it only
+  # as an assigned (not requested) address, so ignoring it avoids a replacement
+  # now while still applying it whenever the instance is created.
   lifecycle {
-    ignore_changes = [metadata["user_data"]]
+    ignore_changes = [metadata["user_data"], create_vnic_details[0].private_ip]
   }
 }

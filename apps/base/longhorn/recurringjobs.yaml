@@ -30,11 +30,12 @@ spec:
   groups:
     - default
 ---
-# Home only. HL-132: k3s-01's Longhorn disk was 77% full because volumes hold far
-# more than their filesystems use. Two causes: manual snapshots (first-backup-*,
-# expand-*, ad-hoc) that no recurring job ever removes (backup snapshots are
-# already auto-cleaned), and blocks freed inside the filesystem that the sparse
-# replica file never gives back (Plex transcode, Loki, Prometheus).
+# Home only. HL-132: k3s-01's Longhorn disk was 77% full because volumes hold
+# far more than their filesystems use. Two causes: manual snapshots
+# (first-backup-*, expand-*, ad-hoc) that no recurring job ever removes (backup
+# snapshots are already auto-cleaned), and blocks freed inside the filesystem
+# that the sparse replica file never gives back (Plex transcode, Loki,
+# Prometheus).
 # Keeps the 2 newest snapshots, which covers the latest daily and weekly backup
 # snapshots, so incremental backups carry on. Only snapshots are deleted;
 # backups in the TrueNAS target are never touched. Runs before the trim so the

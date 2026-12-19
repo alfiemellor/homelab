@@ -33,7 +33,19 @@
         src: "{{ snapshot_nfs }}"
         fstype: nfs
         opts: nfsvers=4,_netdev,nofail,x-systemd.automount,x-systemd.requires=tailscaled.service
-        state: mounted
+        state: present
+
+    - name: Start the snapshot share automount
+      systemd:
+        name: 'mnt-k3s\x2dsnapshots.automount'
+        state: started
+        daemon_reload: true
+
+    # stat doesn't trigger an automount; listing the directory does, so an
+    # unreachable TrueNAS or a bad export fails the run here.
+    - name: Check the snapshot share mounts
+      command: ls {{ snapshot_mount }}
+      changed_when: false
 
     - name: Create the k3s config drop-in directory
       file:

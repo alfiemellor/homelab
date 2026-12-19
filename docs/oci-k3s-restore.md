@@ -15,8 +15,9 @@ disk. Set up by `ansible/playbooks/oci-k3s-snapshots.yaml` (running node) and
    `longhorn-oci` dataset); the Tailscale policy already lets `tag:oci` reach
    TrueNAS on `tcp:2049`. A rebuilt server can get a new tailnet IP; update the
    export after a `terraform apply -replace`.
-3. Keep it on TrueNAS only: snapshots hold every cluster Secret in plain text,
-   so don't add the dataset to any off-site sync.
+3. Keep it on TrueNAS only: snapshots hold every cluster Secret in plain text.
+   Check that no Cloud Sync task covers it, including one whose source is the
+   parent `/mnt/vol1/apps`; if one does, exclude `k3s-oci-snapshots` from it.
 
 ## The server token must be stored separately
 

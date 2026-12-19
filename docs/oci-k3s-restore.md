@@ -60,13 +60,8 @@ from that copy.
    Real recovery: re-join the worker(s) (`sudo systemctl restart k3s-agent`)
    and repoint the `oci-cluster` ArgoCD secret/Tailscale egress at the new node
    if its IP changed.
-   Workers keep the old private IP in `K3S_URL` (user_data changes never reach
-   them), so if the server's private IP changed, update it before the restart:
-
-   ```sh
-   ansible -i inventory.oci.yaml oci-k3s-worker-1 -b -m lineinfile -a \
-     "path=/etc/systemd/system/k3s-agent.service.env regexp=^K3S_URL= line=K3S_URL='https://<new private IP>:6443'"
-   ```
+   The server's private IP is pinned in `terraform/main.tf`
+   (`k3s_server_private_ip`), so workers rejoin unchanged after that restart.
 
 ## Throwaway-cluster drill
 

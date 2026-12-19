@@ -12,8 +12,8 @@ disk. Set up by `ansible/playbooks/oci-k3s-snapshots.yaml` (running node) and
 
 1. Create the dataset `vol1/apps/k3s-oci-snapshots`.
 2. Export it over NFS to the OCI server's tailnet IP only (same as the
-   `longhorn-oci` dataset); the Tailscale policy already lets `tag:oci` reach
-   TrueNAS on `tcp:2049`. A rebuilt server can get a new tailnet IP; update the
+   `longhorn-oci` dataset), with Maproot User `root` so k3s can write to it;
+   the Tailscale policy already lets `tag:oci` reach TrueNAS on `tcp:2049`. A rebuilt server can get a new tailnet IP; update the
    export after a `terraform apply -replace`.
 3. Keep it on TrueNAS only: snapshots hold every cluster Secret in plain text.
    Check that no Cloud Sync task covers it, including one whose source is the

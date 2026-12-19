@@ -41,10 +41,10 @@
         state: started
         daemon_reload: true
 
-    # stat doesn't trigger an automount; listing the directory does, so an
-    # unreachable TrueNAS or a bad export fails the run here.
-    - name: Check the snapshot share mounts
-      command: ls {{ snapshot_mount }}
+    # stat doesn't trigger an automount; writing a file does, so an unreachable
+    # TrueNAS, a bad export or a share root can't write to fails the run here.
+    - name: Check root can write to the snapshot share
+      shell: touch {{ snapshot_mount }}/.ansible-write-test && rm {{ snapshot_mount }}/.ansible-write-test
       changed_when: false
 
     - name: Create the k3s config drop-in directory

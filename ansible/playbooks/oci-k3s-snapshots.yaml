@@ -4,8 +4,9 @@
 # instead of its own disk, so losing the boot volume doesn't lose the cluster
 # objects and volume bindings (Longhorn backups only cover volume data). NFS
 # over the tailnet reuses what Longhorn's OCI backups already use, so there are
-# no new credentials; TrueNAS Cloud Sync then copies the dataset to Google Drive.
-# user_data.sh does the same on first boot; keep the two in step.
+# no new credentials. The snapshots hold the cluster's Secrets in plain text,
+# so they stay on TrueNAS only. user_data.sh does the same on first boot; keep
+# the two in step.
 #
 # Prerequisite: the apps/k3s-oci-snapshots dataset exists on TrueNAS and is
 # exported over NFS to the OCI server's tailnet IP (docs/oci-k3s-restore.md).
@@ -23,24 +24,28 @@
         state: present
         update_cache: true
 
-    # nofail + _netdev so a TrueNAS outage never stops the node booting. k3s
-    # would then snapshot to the empty mount point on local disk, which is no
-    # worse than before this change.
+    # nofail so a TrueNAS outage never stops the node booting. The automount
+    # means k3s only ever writes through to the share: if it can't be mounted,
+    # the snapshot fails in the k3s logs instead of landing on local disk.
     - name: Mount the snapshot share
       mount:
         path: "{{ snapshot_mount }}"
         src: "{{ snapshot_nfs }}"
         fstype: nfs
-        opts: nfsvers=4,_netdev,nofail
+        opts: nfsvers=4,_netdev,nofail,x-systemd.automount,x-systemd.requires=tailscaled.service
         state: mounted
+
+    - name: Create the k3s config drop-in directory
+      file:
+        path: /etc/rancher/k3s/config.yaml.d
+        state: directory
+        mode: "0755"
 
     - name: Point k3s snapshots at the share
       copy:
         dest: /etc/rancher/k3s/config.yaml.d/etcd-snapshots.yaml
         content: |
           etcd-snapshot-dir: {{ snapshot_mount }}
-          etcd-snapshot-schedule-cron: "0 */12 * * *"
-          etcd-snapshot-retention: 14
         mode: "0644"
       notify: Restart k3s
 

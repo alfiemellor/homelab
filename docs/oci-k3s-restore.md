@@ -13,8 +13,9 @@ disk. Set up by `ansible/playbooks/oci-k3s-snapshots.yaml` (running node) and
 1. Create the dataset `vol1/apps/k3s-oci-snapshots`.
 2. Export it over NFS to the OCI server's tailnet IP only (same as the
    `longhorn-oci` dataset), with Maproot User `root` so k3s can write to it;
-   the Tailscale policy already lets `tag:oci` reach TrueNAS on `tcp:2049`. A rebuilt server can get a new tailnet IP; update the
-   export after a `terraform apply -replace`.
+   the Tailscale policy already lets `tag:oci` reach TrueNAS on `tcp:2049`. A
+   rebuilt server can get a new tailnet IP; update the export after a
+   `terraform apply -replace`.
 3. Keep it on TrueNAS only: snapshots hold every cluster Secret in plain text.
    Check that no Cloud Sync task covers it, including one whose source is the
    parent `/mnt/vol1/apps`; if one does, exclude `k3s-oci-snapshots` from it.
@@ -26,7 +27,8 @@ bootstrap data in the snapshot with it, and a restored node rejects joins withou
 the original. The token is Terraform's `random_string.k3s_token` (also in
 `/var/lib/rancher/k3s/server/token` on the server). **Store it in 1Password**
 (for example item `oci-k3s-server-token`) and never on the same disk or share as
-the snapshots. Read it from Terraform Cloud state or the server and save it there once.
+the snapshots. Read it from Terraform Cloud state or the server and save it
+there once.
 
 ## Restore
 
@@ -51,11 +53,13 @@ from that copy.
      --token=<token from 1Password>
    ```
 
-4. When it prints that the reset is done, `sudo systemctl start k3s`. On a drill
-   VM, add the same `--disable traefik --disable servicelb` flags `user_data.sh` uses.
+4. When it prints that the reset is done, `sudo systemctl start k3s`. On a
+   drill VM, add the same `--disable traefik --disable servicelb` flags
+   `user_data.sh` uses.
 5. Check `kubectl get nodes,pv,pvc -A` shows the objects and volume bindings.
-   Real recovery: re-join the worker(s) (`sudo systemctl restart k3s-agent`) and
-   repoint the `oci-cluster` ArgoCD secret/Tailscale egress at the new node if its IP changed.
+   Real recovery: re-join the worker(s) (`sudo systemctl restart k3s-agent`)
+   and repoint the `oci-cluster` ArgoCD secret/Tailscale egress at the new node
+   if its IP changed.
    Workers keep the old private IP in `K3S_URL` (user_data changes never reach
    them), so if the server's private IP changed, update it before the restart:
 
@@ -79,4 +83,5 @@ target) run on the drill node and act on production.
 - Don't mount the snapshot share or add `etcd-snapshots.yaml` on it.
 - Delete the VM when done.
 
-Do not run the drill against the live `oci-k3s-server`: `--cluster-reset` wipes its etcd.
+Do not run the drill against the live `oci-k3s-server`: `--cluster-reset`
+wipes its etcd.

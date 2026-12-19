@@ -16,7 +16,7 @@
   become: true
   vars:
     snapshot_mount: /mnt/k3s-snapshots
-    snapshot_nfs: "100.121.50.68:/mnt/vol1/apps/k3s-oci-snapshots" # tailnet IP: CoreDNS can't resolve *.ts.net
+    snapshot_nfs: "100.121.50.68:/mnt/vol1/apps/k3s-oci-snapshots" # tailnet IP, like longhorn-oci's backupTarget: no DNS dependency at mount time
   tasks:
     - name: Install the NFS client
       apt:

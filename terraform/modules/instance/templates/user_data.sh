@@ -34,6 +34,18 @@ TAILSCALE_FQDN=$(tailscale status --json | python3 -c 'import json, sys; print(j
 if [[ "$HOSTNAME" =~ "oci-k3s-server" ]]; then
     SERVER_PRIVATE_IP=$(hostname -I | awk '{print $1}')
     echo "Starting k3s server, node IP: $SERVER_PRIVATE_IP, tailnet IP: $TAILSCALE_IP"
+
+    # Scheduled etcd snapshots go to TrueNAS over NFS so they survive losing
+    # this disk. Keep in step with ansible/playbooks/oci-k3s-snapshots.yaml.
+    # nofail: a TrueNAS outage must not stop the node booting. The automount
+    # means snapshots only ever reach the share or fail, never local disk.
+    apt-get install -y nfs-common
+    mkdir -p /mnt/k3s-snapshots /etc/rancher/k3s/config.yaml.d
+    echo '100.121.50.68:/mnt/vol1/apps/k3s-oci-snapshots /mnt/k3s-snapshots nfs nfsvers=4,_netdev,nofail,x-systemd.automount,x-systemd.requires=tailscaled.service 0 0' >> /etc/fstab
+    systemctl daemon-reload
+    systemctl start "$(systemd-escape -p --suffix=automount /mnt/k3s-snapshots)"
+    echo 'etcd-snapshot-dir: /mnt/k3s-snapshots' > /etc/rancher/k3s/config.yaml.d/etcd-snapshots.yaml
+
     curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="${k3s_version}" K3S_TOKEN="${token}" sh -s - server --node-ip=$SERVER_PRIVATE_IP --tls-san=$SERVER_PRIVATE_IP --tls-san=$TAILSCALE_IP --tls-san=$HOSTNAME --tls-san=$TAILSCALE_FQDN --cluster-init --disable traefik --disable servicelb
 
     # Wait for Kubernetes API to be available

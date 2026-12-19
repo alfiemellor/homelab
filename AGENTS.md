@@ -190,7 +190,11 @@ what they need and blocks private ranges (`10/8`, `172.16/12`, `192.168/16`,
   instance module ignores `user_data` changes (`lifecycle.ignore_changes` in
   `terraform/modules/instance/main.tf`) so edits to the pin, the template,
   `cluster_token` or `tailscale_auth_key` don't replace running nodes and won't
-  show in plans; use `terraform apply -replace` to roll one out.
+  show in plans; use `terraform apply -replace` to roll one out. Before
+  replacing `oci-k3s-server`, read `docs/oci-k3s-restore.md`: a rebuilt server
+  can prune good etcd snapshots on the shared TrueNAS dataset. Keep
+  `ansible/playbooks/oci-k3s-snapshots.yaml` in step with the snapshot block in
+  `user_data.sh`.
 - The OCI server's private IP is pinned by `k3s_server_private_ip` in
   `terraform/main.tf` because each worker's `K3S_URL` is baked in at first boot.
   Changing it means replacing the server and every worker; the instance module

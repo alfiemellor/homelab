@@ -126,7 +126,8 @@
   serial: 1
   vars:
     # Re-runs a task whose SSH connection dropped. That can re-run the install,
-    # which is safe: the installer is idempotent for the same version.
+    # which needs INSTALL_K3S_FORCE_RESTART: if the drop came after the binary was
+    # replaced, the installer sees no change and leaves the old agent running.
     ansible_ssh_retries: 5
   tasks:
     - name: Roll {{ inventory_hostname }}
@@ -158,6 +159,7 @@
           shell: |
             curl -sfL https://get.k3s.io | \
               INSTALL_K3S_VERSION={{ k3s_version }} \
+              INSTALL_K3S_FORCE_RESTART=true \
               K3S_URL={{ hostvars[groups['master'][0]].k3s_join_url }} \
               K3S_TOKEN_FILE={{ k3s_token_path }} sh -
           ignore_unreachable: true

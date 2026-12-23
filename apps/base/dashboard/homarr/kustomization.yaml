@@ -8,7 +8,7 @@ namespace: dashboard
 helmCharts:
   - name: homarr
     releaseName: homarr
-    version: 8.47.0
+    version: 8.47.1
     repo: oci://ghcr.io/homarr-labs/charts
     namespace: dashboard
     valuesFile: values.yaml

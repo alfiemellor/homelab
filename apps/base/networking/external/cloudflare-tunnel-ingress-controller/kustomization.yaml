@@ -7,7 +7,7 @@ resources:
 helmCharts:
   - name: cloudflare-tunnel-ingress-controller
     repo: https://helm.strrl.dev
-    version: 0.1.0
+    version: 0.1.1
     releaseName: cloudflare-tunnel-ingress-controller
     namespace: networking
     valuesFile: values.yaml

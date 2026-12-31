@@ -4,7 +4,7 @@ controllers:
       trilium:
         image:
           repository: triliumnext/trilium
-          tag: v0.109.0
+          tag: v0.109.1
           pullPolicy: IfNotPresent
 persistence:
   data:

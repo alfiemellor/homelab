@@ -6,7 +6,7 @@ metadata:
 helmCharts:
   - name: argo-cd
     repo: https://argoproj.github.io/argo-helm
-    version: 10.20.15
+    version: 10.21.2
     releaseName: argocd
     namespace: argocd
     valuesFile: values.yaml
